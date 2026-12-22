@@ -193,6 +193,16 @@ def load_data(config):
         input_files[obs_filename]["short_name"],
     )
 
+    # Retrieve model labels from the recipe metadata.
+    experiment.attributes["plot_label"] = (
+        input_files[exp_filename].get("alias")
+        or experiment.attributes["source_id"]
+    )
+    control.attributes["plot_label"] = (
+        input_files[ctl_filename].get("alias")
+        or control.attributes["source_id"]
+    )
+
     return experiment, control, observation
 
 
@@ -249,10 +259,24 @@ def create_plotting_data(control, experiment, observation):
         f"{observation.attributes['short_name']}"
     )
 
+    # Construct labels for the difference plots.
+    exp_minus_ctr.attributes["plot_label"] = (
+        f"{experiment.attributes['plot_label']} minus "
+        f"{control.attributes['plot_label']}"
+    )
+    ctr_minus_obs.attributes["plot_label"] = (
+        f"{control.attributes['plot_label']} minus "
+        f"{observation.attributes['short_name']}"
+    )
+    exp_minus_obs.attributes["plot_label"] = (
+        f"{experiment.attributes['plot_label']} minus "
+        f"{observation.attributes['short_name']}"
+    )
+
     return (exp, exp_minus_ctr, ctr_minus_obs, exp_minus_obs)
 
 
-def plot_global_single_level(axis, cube, contour_levels, title):
+def plot_global_single_level(axis, cube, contour_levels, title, cmap):
     """Create each individual plot before being added to create_quadmap.
 
     Parameters
@@ -269,14 +293,9 @@ def plot_global_single_level(axis, cube, contour_levels, title):
         levels for the contour plot.
     title : str
         This is a string that will be used as the title of the subplot.
+    cmap : str
+        Colour map used for the subplot.
     """
-    # Setting the colour of axis1 always to viridis.
-    if title == "UKESM1-0-LL":
-        cmap = "viridis"
-    # Setting the colour of all other plots to bwr.
-    else:
-        cmap = "bwr"
-
     # This step transforms the data so it can be displayed as 2D
 
     new_cube, _ = iris.analysis.cartography.project(
@@ -453,25 +472,29 @@ def create_quadmap(
         ax1,
         exp_single_level,
         linspace1,
-        exp_single_level.attributes["source_id"],
+        exp_single_level.attributes["plot_label"],
+        cmap="viridis",
     )
     plot_global_single_level(
         ax2,
         exp_minus_ctr_single_level,
         linspace2,
-        exp_minus_ctr_single_level.attributes["source_id"],
+        exp_minus_ctr_single_level.attributes["plot_label"],
+        cmap="bwr",
     )
     plot_global_single_level(
         ax3,
         ctr_minus_obs_single_level,
         linspace2,
-        ctr_minus_obs_single_level.attributes["source_id"],
+        ctr_minus_obs_single_level.attributes["plot_label"],
+        cmap="bwr",
     )
     plot_global_single_level(
         ax4,
         exp_minus_obs_single_level,
         linspace2,
-        exp_minus_obs_single_level.attributes["source_id"],
+        exp_minus_obs_single_level.attributes["plot_label"],
+        cmap="bwr",
     )
 
     input_files = diagtools.get_input_files(config)

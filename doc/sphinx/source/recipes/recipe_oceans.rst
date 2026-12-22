@@ -199,6 +199,14 @@ model2 minus obs    model1 minus obs
 
 These figures are also known as Model vs Model vs Obs plots.
 
+The model labels in the plots are taken from the dataset ``alias`` metadata.
+Custom aliases can be specified for the experiment and control datasets in the
+recipe.
+If no alias is explicitly specified, the automatically generated alias is used.
+If no alias is available in the metadata, the diagnostic falls back to the
+original ``source_id`` attribute.
+Observation labels remain unchanged.
+
 The figures produced by this recipe are intended to replicate Marine Assess plots.
 Plots produced are:
 
